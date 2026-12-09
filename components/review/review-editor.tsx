@@ -2,14 +2,37 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { ItemList } from "@/components/review/item-list";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
+/** 把条目数组序列化成 JSON 字符串存储（过滤掉空条目） */
+function serializeItems(items: string[]): string {
+  const nonEmpty = items.filter((s) => s.trim() !== "");
+  return JSON.stringify(nonEmpty);
+}
+
+/** 从存储的 JSON 字符串解析回条目数组（兼容旧的纯文本格式） */
+function parseItems(raw: string | null | undefined): string[] {
+  if (!raw) return [""];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      const items = parsed.filter(
+        (x): x is string => typeof x === "string" && x.trim() !== "",
+      );
+      return items.length > 0 ? items : [""];
+    }
+  } catch {
+    // 旧格式：纯文本，当作单条
+  }
+  return raw.trim() ? [raw] : [""];
+}
+
 export function ReviewEditor({ date }: { date: string }) {
-  const [goodThings, setGoodThings] = useState("");
-  const [improvements, setImprovements] = useState("");
+  const [goodItems, setGoodItems] = useState<string[]>([""]);
+  const [improveItems, setImproveItems] = useState<string[]>([""]);
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [loading, setLoading] = useState(true);
@@ -29,8 +52,8 @@ export function ReviewEditor({ date }: { date: string }) {
         .maybeSingle();
 
       if (cancelled) return;
-      setGoodThings(data?.good_things ?? "");
-      setImprovements(data?.improvements ?? "");
+      setGoodItems(parseItems(data?.good_things));
+      setImproveItems(parseItems(data?.improvements));
       setDirty(false);
       setLoading(false);
     })();
@@ -58,8 +81,8 @@ export function ReviewEditor({ date }: { date: string }) {
           {
             user_id: user.id,
             review_date: date,
-            good_things: goodThings,
-            improvements: improvements,
+            good_things: serializeItems(goodItems),
+            improvements: serializeItems(improveItems),
             updated_at: new Date().toISOString(),
           },
           { onConflict: "user_id,review_date" },
@@ -70,39 +93,37 @@ export function ReviewEditor({ date }: { date: string }) {
     }, 800);
 
     return () => clearTimeout(timer);
-  }, [goodThings, improvements, dirty, date]);
+  }, [goodItems, improveItems, dirty, date]);
 
   if (loading) {
     return <p className="py-8 text-center text-sm text-muted-foreground">加载中…</p>;
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label>今天做得比较好的地方</Label>
-        <Textarea
-          value={goodThings}
-          onChange={(e) => {
-            setGoodThings(e.target.value);
+        <Label>今日高光</Label>
+        <ItemList
+          items={goodItems}
+          onChange={(items) => {
+            setGoodItems(items);
             setDirty(true);
             setStatus("saving");
           }}
           placeholder="今天有哪些事情值得肯定？无论大小，都可以记录下来。"
-          rows={5}
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>明天还可以改进的地方</Label>
-        <Textarea
-          value={improvements}
-          onChange={(e) => {
-            setImprovements(e.target.value);
+        <Label>明日改进</Label>
+        <ItemList
+          items={improveItems}
+          onChange={(items) => {
+            setImproveItems(items);
             setDirty(true);
             setStatus("saving");
           }}
           placeholder="今天有哪些事情没有做好？明天可以怎样做得更好？"
-          rows={5}
         />
       </div>
 
