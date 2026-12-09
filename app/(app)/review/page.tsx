@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { DateSwitcher } from "@/components/shared/date-switcher";
 import { ReviewEditor } from "@/components/review/review-editor";
+import { TimeWasteSection } from "@/components/review/time-waste-section";
 import { todayStr } from "@/lib/date";
 
 export default function ReviewPage() {
@@ -27,6 +28,10 @@ export default function ReviewPage() {
       <h1 className="text-xl font-semibold">每日回顾</h1>
       <DateSwitcher date={date} onDateChange={setDate} />
       <ReviewEditor date={date} />
+
+      <div className="my-2 h-px bg-border" />
+
+      <TimeWasteSection date={date} />
     </div>
   );
 }

@@ -1,0 +1,180 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { categoryLabel } from "@/lib/constants";
+import { formatDuration } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  TimeWasteForm,
+  type TimeWasteFormData,
+} from "@/components/review/time-waste-form";
+
+type TimeWasteRecord = TimeWasteFormData & { id: string };
+
+export function TimeWasteSection({ date }: { date: string }) {
+  const [records, setRecords] = useState<TimeWasteRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<TimeWasteRecord | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("time_waste_records")
+      .select("*")
+      .eq("record_date", date)
+      .order("created_at", { ascending: true });
+    setRecords((data as TimeWasteRecord[]) ?? []);
+    setLoading(false);
+  }, [date]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const totalMinutes = records.reduce((sum, r) => sum + r.duration_minutes, 0);
+
+  function openAdd() {
+    setEditing(null);
+    setDialogOpen(true);
+  }
+
+  function openEdit(record: TimeWasteRecord) {
+    setEditing(record);
+    setDialogOpen(true);
+  }
+
+  async function handleSave(data: TimeWasteFormData) {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+
+    let error = null;
+    if (editing) {
+      const res = await supabase
+        .from("time_waste_records")
+        .update(data)
+        .eq("id", editing.id);
+      error = res.error;
+    } else {
+      const res = await supabase
+        .from("time_waste_records")
+        .insert({ user_id: user.id, record_date: date, ...data });
+      error = res.error;
+    }
+
+    if (error) {
+      window.alert("保存失败，请重试");
+      return;
+    }
+    setDialogOpen(false);
+    load();
+  }
+
+  async function handleDelete(id: string) {
+    if (!window.confirm("确定删除这条记录吗？")) return;
+    const supabase = createClient();
+    await supabase.from("time_waste_records").delete().eq("id", id);
+    load();
+  }
+
+  if (loading) {
+    return <p className="py-6 text-center text-sm text-muted-foreground">加载中…</p>;
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-semibold">时间黑洞</h2>
+        <Button variant="outline" size="sm" onClick={openAdd}>
+          <Plus className="h-4 w-4" />
+          记录
+        </Button>
+      </div>
+
+      {records.length === 0 ? (
+        <p className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
+          还没有记录，点「记录」添加今天浪费掉的时间
+        </p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-2">
+            {records.map((r) => (
+              <li
+                key={r.id}
+                className="flex items-start gap-2 rounded-lg border p-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-medium">{r.activity_name}</span>
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                      {categoryLabel(r.category)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {formatDuration(r.duration_minutes)}
+                    {r.start_time && r.end_time
+                      ? ` · ${r.start_time.slice(0, 5)}–${r.end_time.slice(0, 5)}`
+                      : ""}
+                  </p>
+                  {r.note && (
+                    <p className="mt-1 text-sm text-muted-foreground">{r.note}</p>
+                  )}
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(r)}
+                    className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label="编辑"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(r.id)}
+                    className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                    aria-label="删除"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted-foreground">
+            今日时间损耗合计：
+            <span className="font-medium text-foreground">
+              {formatDuration(totalMinutes)}
+            </span>
+          </p>
+        </>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editing ? "编辑时间黑洞" : "记录时间黑洞"}</DialogTitle>
+          </DialogHeader>
+          <TimeWasteForm
+            key={editing?.id ?? "new"}
+            initial={editing}
+            onSave={handleSave}
+            onCancel={() => setDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
