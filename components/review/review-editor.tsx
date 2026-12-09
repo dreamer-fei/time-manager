@@ -30,7 +30,13 @@ function parseItems(raw: string | null | undefined): string[] {
   return raw.trim() ? [raw] : [""];
 }
 
-export function ReviewEditor({ date }: { date: string }) {
+export function ReviewEditor({
+  date,
+  onReviewedChange,
+}: {
+  date: string;
+  onReviewedChange?: (reviewed: boolean) => void;
+}) {
   const [goodItems, setGoodItems] = useState<string[]>([""]);
   const [improveItems, setImproveItems] = useState<string[]>([""]);
   const [dirty, setDirty] = useState(false);
@@ -94,6 +100,15 @@ export function ReviewEditor({ date }: { date: string }) {
 
     return () => clearTimeout(timer);
   }, [goodItems, improveItems, dirty, date]);
+
+  // 把「是否已复盘」状态报告给父组件（用于顶部徽标）
+  useEffect(() => {
+    if (loading) return;
+    const hasContent =
+      goodItems.some((s) => s.trim() !== "") ||
+      improveItems.some((s) => s.trim() !== "");
+    onReviewedChange?.(hasContent);
+  }, [goodItems, improveItems, loading, onReviewedChange]);
 
   if (loading) {
     return <p className="py-8 text-center text-sm text-muted-foreground">加载中…</p>;
