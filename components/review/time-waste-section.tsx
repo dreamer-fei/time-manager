@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { categoryLabel } from "@/lib/constants";
+import { categoryLabel, TIME_WASTE_CATEGORIES } from "@/lib/constants";
 import { formatDuration } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
   TimeWasteForm,
   type TimeWasteFormData,
 } from "@/components/review/time-waste-form";
+import { TimeWastePie } from "@/components/review/time-waste-pie";
 
 type TimeWasteRecord = TimeWasteFormData & { id: string };
 
@@ -42,6 +43,14 @@ export function TimeWasteSection({ date }: { date: string }) {
   }, [load]);
 
   const totalMinutes = records.reduce((sum, r) => sum + r.duration_minutes, 0);
+
+  const pieData = TIME_WASTE_CATEGORIES.map((c) => ({
+    name: c.label,
+    value: records
+      .filter((r) => r.category === c.value)
+      .reduce((sum, r) => sum + r.duration_minutes, 0),
+    color: c.color,
+  })).filter((d) => d.value > 0);
 
   function openAdd() {
     setEditing(null);
@@ -159,6 +168,8 @@ export function TimeWasteSection({ date }: { date: string }) {
               {formatDuration(totalMinutes)}
             </span>
           </p>
+
+          <TimeWastePie data={pieData} />
         </>
       )}
 
