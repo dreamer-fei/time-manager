@@ -103,3 +103,11 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ============================================================
+-- 权限授予：允许登录用户（authenticated）和匿名用户（anon）访问这些表
+-- （真正的数据隔离由上面的 RLS 策略保证）
+-- ============================================================
+grant usage on schema public to anon, authenticated;
+grant all on all tables in schema public to anon, authenticated;
+grant all on all sequences in schema public to anon, authenticated;
