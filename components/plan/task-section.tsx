@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TaskForm, type TaskFormData } from "@/components/plan/task-form";
+import { TaskTimeline, type TimelineTask } from "@/components/plan/task-timeline";
 
 type TaskRecord = TaskFormData & { id: string; status: string };
 
@@ -80,6 +81,18 @@ export function TaskSection({ date }: { date: string }) {
   const completedCount = tasks.filter((t) => t.status === "completed").length;
   const completionRate =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+  // 有时间段的任务，按开始时间排序，用于时间轴
+  const timelineTasks: TimelineTask[] = tasks
+    .filter((t) => t.start_time != null)
+    .sort((a, b) => (a.start_time! < b.start_time! ? -1 : 1))
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      start_time: t.start_time!,
+      end_time: t.end_time,
+      status: t.status,
+    }));
 
   function openAdd() {
     setEditing(null);
@@ -209,6 +222,12 @@ export function TaskSection({ date }: { date: string }) {
                       {task.description}
                     </p>
                   )}
+                  {task.start_time && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {task.start_time.slice(0, 5)}
+                      {task.end_time ? ` - ${task.end_time.slice(0, 5)}` : ""}
+                    </p>
+                  )}
                   {task.estimated_duration != null && (
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       预计 {task.estimated_duration} 分钟
@@ -239,6 +258,8 @@ export function TaskSection({ date }: { date: string }) {
           })}
         </ul>
       )}
+
+      <TaskTimeline tasks={timelineTasks} />
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">

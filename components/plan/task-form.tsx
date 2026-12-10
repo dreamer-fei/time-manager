@@ -13,6 +13,8 @@ export type TaskFormData = {
   description: string | null;
   priority: string;
   estimated_duration: number | null;
+  start_time: string | null;
+  end_time: string | null;
 };
 
 export function TaskForm({
@@ -32,6 +34,10 @@ export function TaskForm({
   const [estimatedDuration, setEstimatedDuration] = useState(
     initial?.estimated_duration != null ? String(initial.estimated_duration) : "",
   );
+  const [startTime, setStartTime] = useState(
+    initial?.start_time?.slice(0, 5) ?? "",
+  );
+  const [endTime, setEndTime] = useState(initial?.end_time?.slice(0, 5) ?? "");
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(e: FormEvent) {
@@ -46,12 +52,18 @@ export function TaskForm({
       setError("预计耗时需大于 0");
       return;
     }
+    if (startTime && endTime && endTime <= startTime) {
+      setError("结束时间需晚于开始时间");
+      return;
+    }
 
     onSave({
       title: title.trim(),
       description: description.trim() || null,
       priority,
       estimated_duration: estimatedDuration ? Number(estimatedDuration) : null,
+      start_time: startTime || null,
+      end_time: endTime || null,
     });
   }
 
@@ -105,6 +117,29 @@ export function TaskForm({
             );
           })}
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label>时间安排</Label>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">开始时间</span>
+            <Input
+              type="time"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">结束时间</span>
+            <Input
+              type="time"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+            />
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">填了时间才会显示在时间轴上</p>
       </div>
 
       <div className="flex flex-col gap-2">
