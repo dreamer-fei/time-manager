@@ -76,31 +76,46 @@ export function TaskForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-2">
+        <Label>优先级</Label>
         <div className="flex flex-col gap-2">
-          <Label>优先级</Label>
-          <select
-            value={priority}
-            onChange={(e) => setPriority(e.target.value)}
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
-          >
-            {TASK_PRIORITIES.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}（{p.note}）
-              </option>
-            ))}
-          </select>
+          {TASK_PRIORITIES.map((p) => {
+            const selected = priority === p.value;
+            return (
+              <button
+                key={p.value}
+                type="button"
+                onClick={() => setPriority(p.value)}
+                className={`flex items-center gap-2 rounded-lg border p-3 text-left transition-colors ${
+                  selected
+                    ? "border-primary bg-primary/5"
+                    : "border-input hover:bg-muted/50"
+                }`}
+              >
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                    selected ? "border-primary" : "border-muted-foreground/40"
+                  }`}
+                >
+                  {selected && <span className="h-2 w-2 rounded-full bg-primary" />}
+                </span>
+                <span className="text-sm font-medium">{p.label}</span>
+                <span className="text-xs text-muted-foreground">{p.note}</span>
+              </button>
+            );
+          })}
         </div>
-        <div className="flex flex-col gap-2">
-          <Label>预计耗时（分钟）</Label>
-          <Input
-            type="number"
-            min={0}
-            value={estimatedDuration}
-            onChange={(e) => setEstimatedDuration(e.target.value)}
-            placeholder="选填"
-          />
-        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label>预计耗时（分钟）</Label>
+        <Input
+          type="number"
+          min={0}
+          value={estimatedDuration}
+          onChange={(e) => setEstimatedDuration(e.target.value)}
+          placeholder="选填"
+        />
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
