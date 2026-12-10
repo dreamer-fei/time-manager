@@ -37,3 +37,27 @@ export function formatDisplayDate(dateStr: string): string {
   const d = parseDateStr(dateStr);
   return `${d.getMonth() + 1}月${d.getDate()}日 ${WEEKDAYS[d.getDay()]}`;
 }
+
+/** 该日期所在周的周一 */
+export function startOfWeek(dateStr: string): string {
+  const d = parseDateStr(dateStr);
+  const diff = d.getDay() === 0 ? 6 : d.getDay() - 1;
+  d.setDate(d.getDate() - diff);
+  return toDateStr(d);
+}
+
+/** 该日期所在月的第一天 */
+export function startOfMonth(dateStr: string): string {
+  return `${dateStr.slice(0, 7)}-01`;
+}
+
+/** 该日期所在月的最后一天 */
+export function endOfMonth(dateStr: string): string {
+  const [y, m] = dateStr.split("-").map(Number);
+  return `${dateStr.slice(0, 7)}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+}
+
+/** 星期几（周一、周二…） */
+export function weekdayLabel(dateStr: string): string {
+  return WEEKDAYS[parseDateStr(dateStr).getDay()];
+}
