@@ -31,3 +31,7 @@ export const TASK_STATUSES = [
 export function taskStatusLabel(value: string): string {
   return TASK_STATUSES.find((s) => s.value === value)?.label ?? value;
 }
+
+export function taskPriorityLabel(value: string): string {
+  return TASK_PRIORITIES.find((p) => p.value === value)?.label ?? value;
+}

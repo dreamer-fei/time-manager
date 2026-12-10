@@ -1,0 +1,116 @@
+"use client";
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { TASK_PRIORITIES } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+export type TaskFormData = {
+  title: string;
+  description: string | null;
+  priority: string;
+  estimated_duration: number | null;
+};
+
+export function TaskForm({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial?: TaskFormData | null;
+  onSave: (data: TaskFormData) => void;
+  onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [priority, setPriority] = useState(initial?.priority ?? "medium");
+  const [estimatedDuration, setEstimatedDuration] = useState(
+    initial?.estimated_duration != null ? String(initial.estimated_duration) : "",
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!title.trim()) {
+      setError("请填写任务名称");
+      return;
+    }
+    if (estimatedDuration && Number(estimatedDuration) <= 0) {
+      setError("预计耗时需大于 0");
+      return;
+    }
+
+    onSave({
+      title: title.trim(),
+      description: description.trim() || null,
+      priority,
+      estimated_duration: estimatedDuration ? Number(estimatedDuration) : null,
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label>任务名称 *</Label>
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="例如：写完周报"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label>任务描述</Label>
+        <Textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="补充说明（选填）"
+          rows={2}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-2">
+          <Label>优先级</Label>
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value)}
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {TASK_PRIORITIES.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label>预计耗时（分钟）</Label>
+          <Input
+            type="number"
+            min={0}
+            value={estimatedDuration}
+            onChange={(e) => setEstimatedDuration(e.target.value)}
+            placeholder="选填"
+          />
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-destructive">{error}</p>}
+
+      <div className="flex gap-3">
+        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+          取消
+        </Button>
+        <Button type="submit" className="flex-1">
+          保存
+        </Button>
+      </div>
+    </form>
+  );
+}
