@@ -12,12 +12,14 @@ export default async function AppLayout({
   children: ReactNode;
 }) {
   const supabase = await createClient();
+  // 用 getSession 从本地 Cookie 读登录态（不发起网络请求），避免每次切换页面都卡顿。
+  // 真正的数据安全由数据库层 RLS 保证，这里只做「有无登录态」的跳转判断。
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
 
   // 未登录 → 跳转到登录页（登录拦截）
-  if (!user) {
+  if (!session) {
     redirect("/auth/login");
   }
 
