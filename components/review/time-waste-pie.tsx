@@ -2,6 +2,7 @@
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { formatDuration } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 export type PieDatum = {
   name: string;
@@ -10,6 +11,7 @@ export type PieDatum = {
 };
 
 export function TimeWastePie({ data }: { data: PieDatum[] }) {
+  const { lang, t } = useI18n();
   const total = data.reduce((sum, d) => sum + d.value, 0);
 
   return (
@@ -31,13 +33,13 @@ export function TimeWastePie({ data }: { data: PieDatum[] }) {
               ))}
             </Pie>
             <Tooltip
-              formatter={(value) => [formatDuration(Number(value)), "时长"]}
+              formatter={(value) => [formatDuration(Number(value), lang), t("chart.duration")]}
             />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xs text-muted-foreground">总计</span>
-          <span className="text-base font-semibold">{formatDuration(total)}</span>
+          <span className="text-xs text-muted-foreground">{t("chart.total")}</span>
+          <span className="text-base font-semibold">{formatDuration(total, lang)}</span>
         </div>
       </div>
 
@@ -51,7 +53,7 @@ export function TimeWastePie({ data }: { data: PieDatum[] }) {
                 style={{ backgroundColor: d.color }}
               />
               <span className="flex-1">{d.name}</span>
-              <span className="text-muted-foreground">{formatDuration(d.value)}</span>
+              <span className="text-muted-foreground">{formatDuration(d.value, lang)}</span>
               <span className="w-10 text-right tabular-nums text-muted-foreground">
                 {pct}%
               </span>

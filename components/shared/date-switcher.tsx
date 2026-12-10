@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays, formatDisplayDate } from "@/lib/date";
+import { useI18n } from "@/lib/i18n";
 
 export function DateSwitcher({
   date,
@@ -10,13 +11,15 @@ export function DateSwitcher({
   date: string;
   onDateChange: (d: string) => void;
 }) {
+  const { lang, t } = useI18n();
+
   return (
     <div className="flex items-center justify-between gap-2">
       <button
         type="button"
         onClick={() => onDateChange(addDays(date, -1))}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        aria-label="前一天"
+        aria-label={t("common.prevDay")}
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -29,7 +32,7 @@ export function DateSwitcher({
           className="bg-transparent text-center text-base font-medium outline-none"
         />
         <span className="text-xs text-muted-foreground">
-          {formatDisplayDate(date)}
+          {formatDisplayDate(date, lang)}
         </span>
       </div>
 
@@ -37,7 +40,7 @@ export function DateSwitcher({
         type="button"
         onClick={() => onDateChange(addDays(date, 1))}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        aria-label="后一天"
+        aria-label={t("common.nextDay")}
       >
         <ChevronRight className="h-5 w-5" />
       </button>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { TIME_WASTE_CATEGORIES } from "@/lib/constants";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +32,7 @@ export function TimeWasteForm({
   onSave: (data: TimeWasteFormData) => void;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const [activityName, setActivityName] = useState(initial?.activity_name ?? "");
   const [category, setCategory] = useState(initial?.category ?? "social");
   const [startTime, setStartTime] = useState(
@@ -52,11 +54,11 @@ export function TimeWasteForm({
     setError(null);
 
     if (!activityName.trim()) {
-      setError("请填写行为名称");
+      setError(t("waste.errActivity"));
       return;
     }
     if (hasBothTimes && autoDuration !== null && autoDuration <= 0) {
-      setError("结束时间需晚于开始时间");
+      setError(t("waste.errTime"));
       return;
     }
     const finalDuration =
@@ -64,7 +66,7 @@ export function TimeWasteForm({
         ? autoDuration
         : Number(duration);
     if (!finalDuration || finalDuration <= 0) {
-      setError("请填写消耗时长（分钟）");
+      setError(t("waste.errDuration"));
       return;
     }
 
@@ -81,16 +83,16 @@ export function TimeWasteForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Label>行为名称 *</Label>
+        <Label>{t("waste.activityName")} *</Label>
         <Input
           value={activityName}
           onChange={(e) => setActivityName(e.target.value)}
-          placeholder="例如：刷短视频、无目的浏览网页"
+          placeholder={t("waste.activityPlaceholder")}
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>时间分类 *</Label>
+        <Label>{t("waste.category")} *</Label>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
@@ -98,7 +100,7 @@ export function TimeWasteForm({
         >
           {TIME_WASTE_CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {t(`cat.${c.value}`)}
             </option>
           ))}
         </select>
@@ -106,7 +108,7 @@ export function TimeWasteForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
-          <Label>开始时间</Label>
+          <Label>{t("waste.startTime")}</Label>
           <Input
             type="time"
             value={startTime}
@@ -114,7 +116,7 @@ export function TimeWasteForm({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label>结束时间</Label>
+          <Label>{t("waste.endTime")}</Label>
           <Input
             type="time"
             value={endTime}
@@ -125,27 +127,27 @@ export function TimeWasteForm({
 
       {hasBothTimes && autoDuration !== null && autoDuration > 0 ? (
         <p className="text-sm text-muted-foreground">
-          已自动计算时长：<span className="text-foreground">{autoDuration} 分钟</span>
+          {t("waste.autoDuration", { minutes: autoDuration })}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          <Label>消耗时长（分钟）*</Label>
+          <Label>{t("waste.duration")} *</Label>
           <Input
             type="number"
             min={0}
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
-            placeholder="例如：30"
+            placeholder={t("waste.durationPlaceholder")}
           />
         </div>
       )}
 
       <div className="flex flex-col gap-2">
-        <Label>备注</Label>
+        <Label>{t("waste.note")}</Label>
         <Textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="记录具体情况（选填）"
+          placeholder={t("waste.notePlaceholder")}
           rows={2}
         />
       </div>
@@ -154,10 +156,10 @@ export function TimeWasteForm({
 
       <div className="flex gap-3">
         <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
-          取消
+          {t("common.cancel")}
         </Button>
         <Button type="submit" className="flex-1">
-          保存
+          {t("common.save")}
         </Button>
       </div>
     </form>

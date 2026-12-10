@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { TASK_PRIORITIES } from "@/lib/constants";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +27,7 @@ export function TaskForm({
   onSave: (data: TaskFormData) => void;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [priority, setPriority] = useState(
@@ -45,15 +47,15 @@ export function TaskForm({
     setError(null);
 
     if (!title.trim()) {
-      setError("请填写任务名称");
+      setError(t("plan.errTaskName"));
       return;
     }
     if (estimatedDuration && Number(estimatedDuration) <= 0) {
-      setError("预计耗时需大于 0");
+      setError(t("plan.errDuration"));
       return;
     }
     if (startTime && endTime && endTime <= startTime) {
-      setError("结束时间需晚于开始时间");
+      setError(t("plan.errTime"));
       return;
     }
 
@@ -70,26 +72,26 @@ export function TaskForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Label>任务名称 *</Label>
+        <Label>{t("plan.taskName")} *</Label>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="例如：写完周报"
+          placeholder={t("plan.taskNamePlaceholder")}
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>任务描述</Label>
+        <Label>{t("plan.taskDesc")}</Label>
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="补充说明（选填）"
+          placeholder={t("plan.descPlaceholder")}
           rows={2}
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>优先级</Label>
+        <Label>{t("plan.priority")}</Label>
         <div className="flex flex-col gap-2">
           {TASK_PRIORITIES.map((p) => {
             const selected = priority === p.value;
@@ -111,8 +113,10 @@ export function TaskForm({
                 >
                   {selected && <span className="h-2 w-2 rounded-full bg-primary" />}
                 </span>
-                <span className="text-sm font-medium">{p.label}</span>
-                <span className="text-xs text-muted-foreground">{p.note}</span>
+                <span className="text-sm font-medium">{t(`prio.${p.value}`)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {t(`prioNote.${p.value}`)}
+                </span>
               </button>
             );
           })}
@@ -120,10 +124,10 @@ export function TaskForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>时间安排</Label>
+        <Label>{t("plan.timeSlot")}</Label>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">开始时间</span>
+            <span className="text-xs text-muted-foreground">{t("plan.startTime")}</span>
             <Input
               type="time"
               value={startTime}
@@ -131,7 +135,7 @@ export function TaskForm({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">结束时间</span>
+            <span className="text-xs text-muted-foreground">{t("plan.endTime")}</span>
             <Input
               type="time"
               value={endTime}
@@ -139,17 +143,17 @@ export function TaskForm({
             />
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">填了时间才会显示在时间轴上</p>
+        <p className="text-xs text-muted-foreground">{t("plan.timeHint")}</p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>预计耗时（分钟）</Label>
+        <Label>{t("plan.estimatedDuration")}</Label>
         <Input
           type="number"
           min={0}
           value={estimatedDuration}
           onChange={(e) => setEstimatedDuration(e.target.value)}
-          placeholder="选填"
+          placeholder={t("plan.optionalPlaceholder")}
         />
       </div>
 
@@ -157,10 +161,10 @@ export function TaskForm({
 
       <div className="flex gap-3">
         <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
-          取消
+          {t("common.cancel")}
         </Button>
         <Button type="submit" className="flex-1">
-          保存
+          {t("common.save")}
         </Button>
       </div>
     </form>

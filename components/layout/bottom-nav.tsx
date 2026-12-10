@@ -4,16 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, ListTodo, PieChart, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const navItems = [
-  { href: "/review", label: "每日回顾", icon: BookOpen },
-  { href: "/plan", label: "每日计划", icon: ListTodo },
-  { href: "/stats", label: "统计", icon: PieChart },
-  { href: "/profile", label: "我的", icon: User },
-];
+import { useI18n } from "@/lib/i18n";
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { t } = useI18n();
+
+  const navItems = [
+    { href: "/review", label: t("nav.review"), icon: BookOpen },
+    { href: "/plan", label: t("nav.plan"), icon: ListTodo },
+    { href: "/stats", label: t("nav.stats"), icon: PieChart },
+    { href: "/profile", label: t("nav.me"), icon: User },
+  ];
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">

@@ -4,11 +4,13 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { translateAuthError } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function RegisterForm() {
+  const { lang, t } = useI18n();
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,14 +32,13 @@ export function RegisterForm() {
     });
 
     if (error) {
-      setError(translateAuthError(error.message));
+      setError(translateAuthError(error.message, lang));
       setLoading(false);
       return;
     }
 
-    // 若后台开启了邮箱验证，注册后需要先验证邮箱
     if (!data.session) {
-      setNotice("注册成功！请前往邮箱查收验证邮件，验证后即可登录。");
+      setNotice(t("auth.registerSuccess"));
       setLoading(false);
       return;
     }
@@ -48,16 +49,16 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="nickname">昵称（选填）</Label>
+        <Label htmlFor="nickname">{t("auth.nickname")}</Label>
         <Input
           id="nickname"
-          placeholder="怎么称呼你"
+          placeholder={t("auth.nicknamePlaceholder")}
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="email">邮箱</Label>
+        <Label htmlFor="email">{t("auth.email")}</Label>
         <Input
           id="email"
           type="email"
@@ -69,12 +70,12 @@ export function RegisterForm() {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">密码</Label>
+        <Label htmlFor="password">{t("auth.password")}</Label>
         <Input
           id="password"
           type="password"
           autoComplete="new-password"
-          placeholder="至少 6 位"
+          placeholder={t("auth.passwordMinPlaceholder")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -84,7 +85,7 @@ export function RegisterForm() {
       {error && <p className="text-sm text-destructive">{error}</p>}
       {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
       <Button type="submit" disabled={loading} className="w-full">
-        {loading ? "注册中…" : "注册"}
+        {loading ? t("auth.registering") : t("auth.register")}
       </Button>
     </form>
   );

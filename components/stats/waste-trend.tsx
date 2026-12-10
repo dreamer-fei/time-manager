@@ -9,6 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatDuration } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 export type TrendDatum = {
   label: string;
@@ -16,6 +17,8 @@ export type TrendDatum = {
 };
 
 export function WasteTrend({ data }: { data: TrendDatum[] }) {
+  const { lang, t } = useI18n();
+
   return (
     <div className="h-40 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -28,7 +31,9 @@ export function WasteTrend({ data }: { data: TrendDatum[] }) {
             interval="preserveStartEnd"
           />
           <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
-          <Tooltip formatter={(value) => [formatDuration(Number(value)), "时长"]} />
+          <Tooltip
+            formatter={(value) => [formatDuration(Number(value), lang), t("chart.duration")]}
+          />
           <Bar dataKey="minutes" fill="#257de0" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>

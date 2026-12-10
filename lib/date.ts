@@ -1,3 +1,5 @@
+import { translate, type Language } from "@/lib/i18n";
+
 /**
  * 日期工具：所有「业务日期」都用本地时区的 YYYY-MM-DD 字符串表示，
  * 避免数据库 UTC 时间与本地时区差 8 小时导致的日期错乱。
@@ -26,16 +28,23 @@ export function addDays(dateStr: string, n: number): string {
   return toDateStr(d);
 }
 
-const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+/** 星期几（周一、周二…） */
+export function weekdayLabel(dateStr: string, lang: Language): string {
+  return translate(lang, `weekday.${parseDateStr(dateStr).getDay()}`);
+}
 
 /** 用于界面显示的友好文案：今天 / 昨天 / 明天 / 12月10日 周三 */
-export function formatDisplayDate(dateStr: string): string {
+export function formatDisplayDate(dateStr: string, lang: Language): string {
   const today = todayStr();
-  if (dateStr === today) return "今天";
-  if (dateStr === addDays(today, -1)) return "昨天";
-  if (dateStr === addDays(today, 1)) return "明天";
+  if (dateStr === today) return translate(lang, "date.today");
+  if (dateStr === addDays(today, -1)) return translate(lang, "date.yesterday");
+  if (dateStr === addDays(today, 1)) return translate(lang, "date.tomorrow");
   const d = parseDateStr(dateStr);
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${WEEKDAYS[d.getDay()]}`;
+  return translate(lang, "date.monthDayWeekday", {
+    month: d.getMonth() + 1,
+    day: d.getDate(),
+    weekday: weekdayLabel(dateStr, lang),
+  });
 }
 
 /** 该日期所在周的周一 */
@@ -55,9 +64,4 @@ export function startOfMonth(dateStr: string): string {
 export function endOfMonth(dateStr: string): string {
   const [y, m] = dateStr.split("-").map(Number);
   return `${dateStr.slice(0, 7)}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
-}
-
-/** 星期几（周一、周二…） */
-export function weekdayLabel(dateStr: string): string {
-  return WEEKDAYS[parseDateStr(dateStr).getDay()];
 }

@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { categoryLabel, TIME_WASTE_CATEGORIES } from "@/lib/constants";
+import { TIME_WASTE_CATEGORIES } from "@/lib/constants";
 import { formatDuration } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,6 +22,7 @@ import { TimeWastePie } from "@/components/review/time-waste-pie";
 type TimeWasteRecord = TimeWasteFormData & { id: string };
 
 export function TimeWasteSection({ date }: { date: string }) {
+  const { lang, t } = useI18n();
   const [records, setRecords] = useState<TimeWasteRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -45,7 +47,7 @@ export function TimeWasteSection({ date }: { date: string }) {
   const totalMinutes = records.reduce((sum, r) => sum + r.duration_minutes, 0);
 
   const pieData = TIME_WASTE_CATEGORIES.map((c) => ({
-    name: c.label,
+    name: t(`cat.${c.value}`),
     value: records
       .filter((r) => r.category === c.value)
       .reduce((sum, r) => sum + r.duration_minutes, 0),
@@ -84,7 +86,7 @@ export function TimeWasteSection({ date }: { date: string }) {
     }
 
     if (error) {
-      window.alert("保存失败，请重试");
+      window.alert(t("common.saveFailed"));
       return;
     }
     setDialogOpen(false);
@@ -92,29 +94,29 @@ export function TimeWasteSection({ date }: { date: string }) {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm("确定删除这条记录吗？")) return;
+    if (!window.confirm(t("waste.deleteConfirm"))) return;
     const supabase = createClient();
     await supabase.from("time_waste_records").delete().eq("id", id);
     load();
   }
 
   if (loading) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">加载中…</p>;
+    return <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">时间黑洞</h2>
+        <h2 className="text-base font-semibold">{t("waste.title")}</h2>
         <Button variant="outline" size="sm" onClick={openAdd}>
           <Plus className="h-4 w-4" />
-          记录
+          {t("waste.record")}
         </Button>
       </div>
 
       {records.length === 0 ? (
         <p className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-          还没有记录，点「记录」添加今天浪费掉的时间
+          {t("waste.empty")}
         </p>
       ) : (
         <>
@@ -128,11 +130,11 @@ export function TimeWasteSection({ date }: { date: string }) {
                   <div className="flex items-center gap-2">
                     <span className="truncate font-medium">{r.activity_name}</span>
                     <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                      {categoryLabel(r.category)}
+                      {t(`cat.${r.category}`)}
                     </span>
                   </div>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {formatDuration(r.duration_minutes)}
+                    {formatDuration(r.duration_minutes, lang)}
                     {r.start_time && r.end_time
                       ? ` · ${r.start_time.slice(0, 5)}–${r.end_time.slice(0, 5)}`
                       : ""}
@@ -146,7 +148,7 @@ export function TimeWasteSection({ date }: { date: string }) {
                     type="button"
                     onClick={() => openEdit(r)}
                     className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    aria-label="编辑"
+                    aria-label={t("common.edit")}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -154,7 +156,7 @@ export function TimeWasteSection({ date }: { date: string }) {
                     type="button"
                     onClick={() => handleDelete(r.id)}
                     className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
-                    aria-label="删除"
+                    aria-label={t("common.delete")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -163,9 +165,9 @@ export function TimeWasteSection({ date }: { date: string }) {
             ))}
           </ul>
           <p className="text-sm text-muted-foreground">
-            今日时间损耗合计：
+            {t("waste.total")}：
             <span className="font-medium text-foreground">
-              {formatDuration(totalMinutes)}
+              {formatDuration(totalMinutes, lang)}
             </span>
           </p>
 
@@ -176,7 +178,9 @@ export function TimeWasteSection({ date }: { date: string }) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing ? "编辑时间黑洞" : "记录时间黑洞"}</DialogTitle>
+            <DialogTitle>
+              {editing ? t("waste.editTitle") : t("waste.addTitle")}
+            </DialogTitle>
           </DialogHeader>
           <TimeWasteForm
             key={editing?.id ?? "new"}

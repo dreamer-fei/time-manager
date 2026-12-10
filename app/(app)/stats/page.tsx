@@ -13,6 +13,7 @@ import {
   todayStr,
   weekdayLabel,
 } from "@/lib/date";
+import { useI18n } from "@/lib/i18n";
 import { TimeWastePie } from "@/components/review/time-waste-pie";
 import { WasteTrend } from "@/components/stats/waste-trend";
 
@@ -26,6 +27,7 @@ type WasteRow = {
 };
 
 export default function StatsPage() {
+  const { lang, t } = useI18n();
   const [period, setPeriod] = useState<Period>("week");
   const [today, setToday] = useState("");
   const [tasks, setTasks] = useState<TaskRow[]>([]);
@@ -76,9 +78,6 @@ export default function StatsPage() {
     };
   }, [range]);
 
-  // 统计计算
-  const periodLabel = period === "week" ? "本周" : "本月";
-
   const taskTotal = tasks.length;
   const taskCompleted = tasks.filter(
     (t) => t.status === "completed" && t.task_date <= today,
@@ -89,7 +88,7 @@ export default function StatsPage() {
   const wasteTotal = waste.reduce((s, w) => s + w.duration_minutes, 0);
 
   const pieData = TIME_WASTE_CATEGORIES.map((c) => ({
-    name: c.label,
+    name: t(`cat.${c.value}`),
     value: waste
       .filter((w) => w.category === c.value)
       .reduce((s, w) => s + w.duration_minutes, 0),
@@ -106,26 +105,29 @@ export default function StatsPage() {
     let d = range.start;
     while (d <= range.end) {
       data.push({
-        label: period === "week" ? weekdayLabel(d) : String(parseDateStr(d).getDate()),
+        label:
+          period === "week"
+            ? weekdayLabel(d, lang)
+            : String(parseDateStr(d).getDate()),
         minutes: byDate.get(d) ?? 0,
       });
       d = addDays(d, 1);
     }
     return data;
-  }, [range, waste, period]);
+  }, [range, waste, period, lang]);
 
   if (!today) {
     return (
       <div className="flex flex-col gap-4 pt-4">
-        <h1 className="text-xl font-semibold">统计数据</h1>
-        <p className="text-sm text-muted-foreground">加载中…</p>
+        <h1 className="text-xl font-semibold">{t("stats.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-5 pt-4">
-      <h1 className="text-xl font-semibold">统计数据</h1>
+      <h1 className="text-xl font-semibold">{t("stats.title")}</h1>
 
       <div className="flex rounded-lg bg-muted p-1">
         <button
@@ -135,7 +137,7 @@ export default function StatsPage() {
             period === "week" ? "bg-background shadow-sm" : "text-muted-foreground"
           }`}
         >
-          本周
+          {t("stats.week")}
         </button>
         <button
           type="button"
@@ -144,24 +146,28 @@ export default function StatsPage() {
             period === "month" ? "bg-background shadow-sm" : "text-muted-foreground"
           }`}
         >
-          本月
+          {t("stats.month")}
         </button>
       </div>
 
       {loading ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">加载中…</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>
       ) : (
         <>
           <section className="flex flex-col gap-2 rounded-lg border p-4">
-            <h2 className="text-sm font-medium text-muted-foreground">任务完成情况</h2>
+            <h2 className="text-sm font-medium text-muted-foreground">
+              {t("stats.taskCompletion")}
+            </h2>
             {taskTotal === 0 ? (
-              <p className="text-sm text-muted-foreground">{periodLabel}暂无任务</p>
+              <p className="text-sm text-muted-foreground">
+                {t(period === "week" ? "stats.noTasksWeek" : "stats.noTasksMonth")}
+              </p>
             ) : (
               <>
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-semibold">{taskRate}%</span>
                   <span className="text-sm text-muted-foreground">
-                    {taskCompleted}/{taskTotal} 已完成
+                    {t("stats.done", { done: taskCompleted, total: taskTotal })}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -175,14 +181,18 @@ export default function StatsPage() {
           </section>
 
           <section className="flex flex-col gap-3 rounded-lg border p-4">
-            <h2 className="text-sm font-medium text-muted-foreground">时间黑洞</h2>
+            <h2 className="text-sm font-medium text-muted-foreground">
+              {t("stats.waste")}
+            </h2>
             {wasteTotal === 0 ? (
-              <p className="text-sm text-muted-foreground">{periodLabel}暂无时间损耗记录</p>
+              <p className="text-sm text-muted-foreground">
+                {t(period === "week" ? "stats.noWasteWeek" : "stats.noWasteMonth")}
+              </p>
             ) : (
               <>
                 <p className="text-sm">
-                  {periodLabel}累计：
-                  <span className="font-medium">{formatDuration(wasteTotal)}</span>
+                  {t(period === "week" ? "stats.totalWeek" : "stats.totalMonth")}：
+                  <span className="font-medium">{formatDuration(wasteTotal, lang)}</span>
                 </p>
                 <TimeWastePie data={pieData} />
                 <WasteTrend data={trendData} />

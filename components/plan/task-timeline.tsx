@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export type TimelineTask = {
   id: string;
@@ -32,12 +33,13 @@ function findOverlaps(tasks: TimelineTask[]): Set<string> {
 }
 
 export function TaskTimeline({ tasks }: { tasks: TimelineTask[] }) {
+  const { t } = useI18n();
   if (tasks.length === 0) return null;
   const overlapping = findOverlaps(tasks);
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold text-muted-foreground">时间轴</h3>
+      <h3 className="text-sm font-semibold text-muted-foreground">{t("plan.timeline")}</h3>
       <div className="flex flex-col">
         {tasks.map((task, i) => (
           <div key={task.id} className="flex gap-3 pb-4 last:pb-0">
@@ -69,7 +71,7 @@ export function TaskTimeline({ tasks }: { tasks: TimelineTask[] }) {
                 {overlapping.has(task.id) && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">
                     <AlertCircle className="h-3 w-3" />
-                    时间重叠
+                    {t("plan.overlap")}
                   </span>
                 )}
               </div>

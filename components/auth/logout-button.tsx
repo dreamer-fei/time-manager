@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export function LogoutButton() {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
 
   async function handleLogout() {
@@ -22,7 +24,7 @@ export function LogoutButton() {
       disabled={loading}
       className="w-full"
     >
-      {loading ? "退出中…" : "退出登录"}
+      {loading ? t("auth.loggingOut") : t("auth.logout")}
     </Button>
   );
 }

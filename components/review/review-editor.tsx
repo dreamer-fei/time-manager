@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Label } from "@/components/ui/label";
 import { ItemList } from "@/components/review/item-list";
 
@@ -37,6 +38,7 @@ export function ReviewEditor({
   date: string;
   onReviewedChange?: (reviewed: boolean) => void;
 }) {
+  const { t } = useI18n();
   const [goodItems, setGoodItems] = useState<string[]>([""]);
   const [improveItems, setImproveItems] = useState<string[]>([""]);
   const [dirty, setDirty] = useState(false);
@@ -111,13 +113,13 @@ export function ReviewEditor({
   }, [goodItems, improveItems, loading, onReviewedChange]);
 
   if (loading) {
-    return <p className="py-8 text-center text-sm text-muted-foreground">加载中…</p>;
+    return <p className="py-8 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
   }
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label>今日高光</Label>
+        <Label>{t("review.highlight")}</Label>
         <ItemList
           items={goodItems}
           onChange={(items) => {
@@ -125,12 +127,12 @@ export function ReviewEditor({
             setDirty(true);
             setStatus("saving");
           }}
-          placeholder="今天有哪些事情值得肯定？无论大小，都可以记录下来。"
+          placeholder={t("review.highlightPlaceholder")}
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>明日改进</Label>
+        <Label>{t("review.improve")}</Label>
         <ItemList
           items={improveItems}
           onChange={(items) => {
@@ -138,14 +140,14 @@ export function ReviewEditor({
             setDirty(true);
             setStatus("saving");
           }}
-          placeholder="今天有哪些事情没有做好？明天可以怎样做得更好？"
+          placeholder={t("review.improvePlaceholder")}
         />
       </div>
 
       <p className="text-right text-xs text-muted-foreground">
-        {status === "saving" && "保存中…"}
-        {status === "saved" && "已保存 ✓"}
-        {status === "error" && "保存失败，请检查网络后重新输入"}
+        {status === "saving" && t("common.saving")}
+        {status === "saved" && t("common.saved")}
+        {status === "error" && t("common.saveFailed")}
       </p>
     </div>
   );

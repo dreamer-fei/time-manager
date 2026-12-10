@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Circle, CheckCircle2, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { taskPriorityLabel } from "@/lib/constants";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,6 +48,7 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 export function TaskSection({ date }: { date: string }) {
+  const { t } = useI18n();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -123,7 +124,7 @@ export function TaskSection({ date }: { date: string }) {
     }
 
     if (error) {
-      window.alert("保存失败，请重试");
+      window.alert(t("common.saveFailed"));
       return;
     }
     setDialogOpen(false);
@@ -144,23 +145,23 @@ export function TaskSection({ date }: { date: string }) {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm("确定删除这个任务吗？")) return;
+    if (!window.confirm(t("plan.deleteConfirm"))) return;
     const supabase = createClient();
     await supabase.from("tasks").delete().eq("id", id);
     load();
   }
 
   if (loading) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">加载中…</p>;
+    return <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">任务</h2>
+        <h2 className="text-base font-semibold">{t("plan.task")}</h2>
         <Button variant="outline" size="sm" onClick={openAdd}>
           <Plus className="h-4 w-4" />
-          添加任务
+          {t("plan.addTask")}
         </Button>
       </div>
 
@@ -180,7 +181,7 @@ export function TaskSection({ date }: { date: string }) {
 
       {tasks.length === 0 ? (
         <p className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-          还没有任务，点「添加任务」安排这一天的计划
+          {t("plan.empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -195,7 +196,7 @@ export function TaskSection({ date }: { date: string }) {
                   type="button"
                   onClick={() => cycleStatus(task)}
                   className="mt-0.5 shrink-0"
-                  aria-label="切换任务状态"
+                  aria-label={t("plan.toggleStatus")}
                 >
                   <StatusIcon status={task.status} />
                 </button>
@@ -214,7 +215,7 @@ export function TaskSection({ date }: { date: string }) {
                         PRIORITY_BADGE[task.priority] ?? "bg-muted text-muted-foreground"
                       }`}
                     >
-                      {taskPriorityLabel(task.priority)}
+                      {t(`prio.${task.priority}`)}
                     </span>
                   </div>
                   {task.description && (
@@ -230,7 +231,7 @@ export function TaskSection({ date }: { date: string }) {
                   )}
                   {task.estimated_duration != null && (
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      预计 {task.estimated_duration} 分钟
+                      {t("plan.estimated", { minutes: task.estimated_duration })}
                     </p>
                   )}
                 </div>
@@ -240,7 +241,7 @@ export function TaskSection({ date }: { date: string }) {
                     type="button"
                     onClick={() => openEdit(task)}
                     className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    aria-label="编辑"
+                    aria-label={t("common.edit")}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -248,7 +249,7 @@ export function TaskSection({ date }: { date: string }) {
                     type="button"
                     onClick={() => handleDelete(task.id)}
                     className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
-                    aria-label="删除"
+                    aria-label={t("common.delete")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -264,7 +265,9 @@ export function TaskSection({ date }: { date: string }) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing ? "编辑任务" : "添加任务"}</DialogTitle>
+            <DialogTitle>
+              {editing ? t("plan.editTitle") : t("plan.addTitle")}
+            </DialogTitle>
           </DialogHeader>
           <TaskForm
             key={editing?.id ?? "new"}

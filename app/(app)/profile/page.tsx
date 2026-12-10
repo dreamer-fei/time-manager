@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,6 +10,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { deleteAccount } from "@/lib/actions";
 
 export default function ProfilePage() {
+  const { lang, setLang, t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
@@ -51,7 +53,7 @@ export default function ProfilePage() {
       .from("profiles")
       .upsert({ id: userId, nickname: trimmed }, { onConflict: "id" });
     if (error) {
-      window.alert("保存失败，请重试");
+      window.alert(t("common.saveFailed"));
       return;
     }
     setNickname(trimmed);
@@ -59,7 +61,7 @@ export default function ProfilePage() {
   }
 
   const createdAtLabel = createdAt
-    ? new Date(createdAt).toLocaleDateString("zh-CN", {
+    ? new Date(createdAt).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", {
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -67,19 +69,15 @@ export default function ProfilePage() {
     : "";
 
   async function handleDeleteAccount() {
-    if (
-      !window.confirm(
-        "确定要永久删除账号吗？\n\n此操作不可逆，将删除你的所有数据（复盘、时间黑洞、任务、账户信息）。\n\n点击「确定」继续，点击「取消」返回。",
-      )
-    ) {
+    if (!window.confirm(t("profile.deleteConfirm"))) {
       return;
     }
 
     setDeleting(true);
     const result = await deleteAccount();
-    if (result.error) {
+    if (!result.ok) {
       setDeleting(false);
-      window.alert(result.error);
+      window.alert(t("common.saveFailed"));
       return;
     }
     window.location.href = "/auth/login";
@@ -88,8 +86,8 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="flex flex-col gap-4 pt-4">
-        <h1 className="text-xl font-semibold">个人中心</h1>
-        <p className="text-sm text-muted-foreground">加载中…</p>
+        <h1 className="text-xl font-semibold">{t("profile.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
       </div>
     );
   }
@@ -98,50 +96,74 @@ export default function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-5 pt-4">
-      <h1 className="text-xl font-semibold">个人中心</h1>
+      <h1 className="text-xl font-semibold">{t("profile.title")}</h1>
 
       <div className="flex flex-col items-center gap-2 rounded-lg border p-6 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-2xl font-semibold text-primary">
           {avatarChar}
         </div>
-        <div className="text-lg font-semibold">{nickname || "未设置昵称"}</div>
+        <div className="text-lg font-semibold">{nickname || t("profile.noNickname")}</div>
         <div className="text-sm text-muted-foreground">{email}</div>
       </div>
 
       <div className="flex flex-col gap-4 rounded-lg border p-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">语言 / Language</span>
+          <div className="flex rounded-lg bg-muted p-1">
+            <button
+              type="button"
+              onClick={() => setLang("zh")}
+              className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-colors ${
+                lang === "zh" ? "bg-background shadow-sm" : "text-muted-foreground"
+              }`}
+            >
+              中文
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-colors ${
+                lang === "en" ? "bg-background shadow-sm" : "text-muted-foreground"
+              }`}
+            >
+              English
+            </button>
+          </div>
+        </div>
+
         <div className="flex flex-col gap-2">
-          <Label>昵称</Label>
+          <Label>{t("profile.nickname")}</Label>
           {editing ? (
             <div className="flex gap-2">
               <Input
                 value={nicknameInput}
                 onChange={(e) => setNicknameInput(e.target.value)}
-                placeholder="输入昵称"
+                placeholder={t("profile.nicknamePlaceholder")}
               />
               <Button size="sm" onClick={saveNickname}>
-                保存
+                {t("common.save")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-                取消
+                {t("common.cancel")}
               </Button>
             </div>
           ) : (
             <div className="flex items-center justify-between">
-              <span className="text-sm">{nickname || "未设置"}</span>
+              <span className="text-sm">{nickname || t("profile.unset")}</span>
               <Button size="sm" variant="outline" onClick={startEdit}>
-                修改
+                {t("profile.edit")}
               </Button>
             </div>
           )}
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted-foreground">邮箱</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("profile.email")}</span>
           <span className="text-sm">{email}</span>
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted-foreground">注册时间</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("profile.createdAt")}</span>
           <span className="text-sm">{createdAtLabel || "—"}</span>
         </div>
       </div>
@@ -154,7 +176,7 @@ export default function ProfilePage() {
         disabled={deleting}
         className="w-full"
       >
-        {deleting ? "删除中…" : "删除账号"}
+        {deleting ? t("profile.deleting") : t("profile.deleteAccount")}
       </Button>
     </div>
   );
