@@ -76,6 +76,11 @@ export function TaskSection({ date }: { date: string }) {
     return (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1);
   });
 
+  const totalCount = tasks.length;
+  const completedCount = tasks.filter((t) => t.status === "completed").length;
+  const completionRate =
+    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
   function openAdd() {
     setEditing(null);
     setDialogOpen(true);
@@ -145,6 +150,20 @@ export function TaskSection({ date }: { date: string }) {
           添加任务
         </Button>
       </div>
+
+      {tasks.length > 0 && (
+        <div className="flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${completionRate}%` }}
+            />
+          </div>
+          <span className="shrink-0 text-sm text-muted-foreground">
+            {completedCount}/{totalCount} · {completionRate}%
+          </span>
+        </div>
+      )}
 
       {tasks.length === 0 ? (
         <p className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
