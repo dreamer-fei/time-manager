@@ -25,6 +25,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         router.replace("/auth/login");
       } else {
         setAuthed(true);
+        // 预热四个页面路由，让底部导航切换更快（静态页面，预取开销很小）
+        router.prefetch("/review");
+        router.prefetch("/plan");
+        router.prefetch("/stats");
+        router.prefetch("/profile");
       }
     })();
     return () => {
