@@ -20,6 +20,8 @@ export const messages: Record<Language, Dict> = {
     "common.saveFailed": "保存失败，请重试",
     "common.edit": "编辑",
     "common.delete": "删除",
+    "common.loadFailed": "加载失败，请检查网络",
+    "common.retry": "重试",
     "common.prevDay": "前一天",
     "common.nextDay": "后一天",
     // 日期
@@ -184,6 +186,8 @@ export const messages: Record<Language, Dict> = {
     "common.saveFailed": "Save failed, please retry",
     "common.edit": "Edit",
     "common.delete": "Delete",
+    "common.loadFailed": "Failed to load, check your network",
+    "common.retry": "Retry",
     "common.prevDay": "Previous day",
     "common.nextDay": "Next day",
     "date.today": "Today",

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { TaskForm, type TaskFormData } from "@/components/plan/task-form";
 import { TaskTimeline, type TimelineTask } from "@/components/plan/task-timeline";
+import { ErrorState } from "@/components/shared/error-state";
 
 type TaskRecord = TaskFormData & { id: string; status: string };
 
@@ -51,17 +52,24 @@ export function TaskSection({ date }: { date: string }) {
   const { t } = useI18n();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TaskRecord | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     const supabase = createClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("tasks")
       .select("*")
       .eq("task_date", date)
       .order("created_at", { ascending: true });
+    if (error) {
+      setLoadError(true);
+      setLoading(false);
+      return;
+    }
     setTasks((data as TaskRecord[]) ?? []);
     setLoading(false);
   }, [date]);
@@ -153,6 +161,10 @@ export function TaskSection({ date }: { date: string }) {
 
   if (loading) {
     return <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
+  }
+
+  if (loadError) {
+    return <ErrorState onRetry={load} />;
   }
 
   return (

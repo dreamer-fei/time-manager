@@ -16,6 +16,7 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { TimeWastePie } from "@/components/review/time-waste-pie";
 import { WasteTrend } from "@/components/stats/waste-trend";
+import { ErrorState } from "@/components/shared/error-state";
 
 type Period = "week" | "month";
 
@@ -33,6 +34,8 @@ export default function StatsPage() {
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [waste, setWaste] = useState<WasteRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setToday(todayStr());
@@ -53,6 +56,7 @@ export default function StatsPage() {
 
     (async () => {
       setLoading(true);
+      setLoadError(false);
       const supabase = createClient();
       const [tasksRes, wasteRes] = await Promise.all([
         supabase
@@ -68,6 +72,11 @@ export default function StatsPage() {
       ]);
 
       if (cancelled) return;
+      if (tasksRes.error || wasteRes.error) {
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
       setTasks((tasksRes.data as TaskRow[]) ?? []);
       setWaste((wasteRes.data as WasteRow[]) ?? []);
       setLoading(false);
@@ -76,7 +85,7 @@ export default function StatsPage() {
     return () => {
       cancelled = true;
     };
-  }, [range]);
+  }, [range, reloadKey]);
 
   const taskTotal = tasks.length;
   const taskCompleted = tasks.filter(
@@ -152,6 +161,8 @@ export default function StatsPage() {
 
       {loading ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>
+      ) : loadError ? (
+        <ErrorState onRetry={() => setReloadKey((k) => k + 1)} />
       ) : (
         <>
           <section className="flex flex-col gap-2 rounded-lg border p-4">

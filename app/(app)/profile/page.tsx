@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { deleteAccount } from "@/lib/actions";
+import { ErrorState } from "@/components/shared/error-state";
 
 export default function ProfilePage() {
   const { lang, setLang, t } = useI18n();
@@ -19,27 +20,39 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [nicknameInput, setNicknameInput] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     (async () => {
       const supabase = createClient();
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
-      if (!user) return;
+      if (userError || !user) {
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
       setUserId(user.id);
       setEmail(user.email ?? "");
 
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("nickname, created_at")
         .eq("id", user.id)
         .maybeSingle();
+      if (profileError) {
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
       setNickname(profile?.nickname ?? "");
       setCreatedAt(profile?.created_at ?? "");
       setLoading(false);
     })();
-  }, []);
+  }, [reloadKey]);
 
   function startEdit() {
     setNicknameInput(nickname);
@@ -88,6 +101,15 @@ export default function ProfilePage() {
       <div className="flex flex-col gap-4 pt-4">
         <h1 className="text-xl font-semibold">{t("profile.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex flex-col gap-4 pt-4">
+        <h1 className="text-xl font-semibold">{t("profile.title")}</h1>
+        <ErrorState onRetry={() => setReloadKey((k) => k + 1)} />
       </div>
     );
   }

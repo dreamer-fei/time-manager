@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Label } from "@/components/ui/label";
 import { ItemList } from "@/components/review/item-list";
+import { ErrorState } from "@/components/shared/error-state";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -44,22 +45,30 @@ export function ReviewEditor({
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // 切换日期时，加载该日期的复盘内容
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setStatus("idle");
+    setLoadError(false);
 
     (async () => {
       const supabase = createClient();
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("daily_reviews")
         .select("good_things, improvements")
         .eq("review_date", date)
         .maybeSingle();
 
       if (cancelled) return;
+      if (error) {
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
       setGoodItems(parseItems(data?.good_things));
       setImproveItems(parseItems(data?.improvements));
       setDirty(false);
@@ -69,7 +78,7 @@ export function ReviewEditor({
     return () => {
       cancelled = true;
     };
-  }, [date]);
+  }, [date, reloadKey]);
 
   // 内容变化后，停顿 0.8 秒自动保存
   useEffect(() => {
@@ -114,6 +123,10 @@ export function ReviewEditor({
 
   if (loading) {
     return <p className="py-8 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
+  }
+
+  if (loadError) {
+    return <ErrorState onRetry={() => setReloadKey((k) => k + 1)} />;
   }
 
   return (

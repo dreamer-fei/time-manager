@@ -18,6 +18,7 @@ import {
   type TimeWasteFormData,
 } from "@/components/review/time-waste-form";
 import { TimeWastePie } from "@/components/review/time-waste-pie";
+import { ErrorState } from "@/components/shared/error-state";
 
 type TimeWasteRecord = TimeWasteFormData & { id: string };
 
@@ -25,17 +26,24 @@ export function TimeWasteSection({ date }: { date: string }) {
   const { lang, t } = useI18n();
   const [records, setRecords] = useState<TimeWasteRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TimeWasteRecord | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     const supabase = createClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("time_waste_records")
       .select("*")
       .eq("record_date", date)
       .order("created_at", { ascending: true });
+    if (error) {
+      setLoadError(true);
+      setLoading(false);
+      return;
+    }
     setRecords((data as TimeWasteRecord[]) ?? []);
     setLoading(false);
   }, [date]);
@@ -102,6 +110,10 @@ export function TimeWasteSection({ date }: { date: string }) {
 
   if (loading) {
     return <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
+  }
+
+  if (loadError) {
+    return <ErrorState onRetry={load} />;
   }
 
   return (
