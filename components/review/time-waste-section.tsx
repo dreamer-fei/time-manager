@@ -17,9 +17,15 @@ import {
   TimeWasteForm,
   type TimeWasteFormData,
 } from "@/components/review/time-waste-form";
-import { TimeWastePie } from "@/components/review/time-waste-pie";
+import dynamic from "next/dynamic";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+
+// Recharts 体积较大，按需懒加载（只在要画图时才下载）
+const TimeWastePie = dynamic(
+  () => import("@/components/review/time-waste-pie").then((m) => m.TimeWastePie),
+  { ssr: false, loading: () => <Skeleton className="h-44 w-full rounded-lg" /> },
+);
 
 type TimeWasteRecord = TimeWasteFormData & { id: string };
 

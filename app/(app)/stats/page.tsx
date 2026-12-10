@@ -14,10 +14,19 @@ import {
   weekdayLabel,
 } from "@/lib/date";
 import { useI18n } from "@/lib/i18n";
-import { TimeWastePie } from "@/components/review/time-waste-pie";
-import { WasteTrend } from "@/components/stats/waste-trend";
+import dynamic from "next/dynamic";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+
+// Recharts 体积较大，按需懒加载
+const TimeWastePie = dynamic(
+  () => import("@/components/review/time-waste-pie").then((m) => m.TimeWastePie),
+  { ssr: false, loading: () => <Skeleton className="h-44 w-full rounded-lg" /> },
+);
+const WasteTrend = dynamic(
+  () => import("@/components/stats/waste-trend").then((m) => m.WasteTrend),
+  { ssr: false, loading: () => <Skeleton className="h-40 w-full rounded-lg" /> },
+);
 
 type Period = "week" | "month";
 
