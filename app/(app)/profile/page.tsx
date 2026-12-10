@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { deleteAccount } from "@/lib/actions";
 
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -15,6 +16,7 @@ export default function ProfilePage() {
   const [createdAt, setCreatedAt] = useState("");
   const [editing, setEditing] = useState(false);
   const [nicknameInput, setNicknameInput] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -63,6 +65,25 @@ export default function ProfilePage() {
         day: "numeric",
       })
     : "";
+
+  async function handleDeleteAccount() {
+    if (
+      !window.confirm(
+        "确定要永久删除账号吗？\n\n此操作不可逆，将删除你的所有数据（复盘、时间黑洞、任务、账户信息）。\n\n点击「确定」继续，点击「取消」返回。",
+      )
+    ) {
+      return;
+    }
+
+    setDeleting(true);
+    const result = await deleteAccount();
+    if (result.error) {
+      setDeleting(false);
+      window.alert(result.error);
+      return;
+    }
+    window.location.href = "/auth/login";
+  }
 
   if (loading) {
     return (
@@ -126,6 +147,15 @@ export default function ProfilePage() {
       </div>
 
       <LogoutButton />
+
+      <Button
+        variant="destructive"
+        onClick={handleDeleteAccount}
+        disabled={deleting}
+        className="w-full"
+      >
+        {deleting ? "删除中…" : "删除账号"}
+      </Button>
     </div>
   );
 }
