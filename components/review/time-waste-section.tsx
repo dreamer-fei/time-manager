@@ -19,6 +19,7 @@ import {
 } from "@/components/review/time-waste-form";
 import { TimeWastePie } from "@/components/review/time-waste-pie";
 import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type TimeWasteRecord = TimeWasteFormData & { id: string };
 
@@ -109,7 +110,16 @@ export function TimeWasteSection({ date }: { date: string }) {
   }
 
   if (loading) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-8 w-16" />
+        </div>
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+      </div>
+    );
   }
 
   if (loadError) {

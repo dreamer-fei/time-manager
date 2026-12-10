@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { Label } from "@/components/ui/label";
 import { ItemList } from "@/components/review/item-list";
 import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -122,7 +123,19 @@ export function ReviewEditor({
   }, [goodItems, improveItems, loading, onReviewedChange]);
 
   if (loading) {
-    return <p className="py-8 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
+    return (
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      </div>
+    );
   }
 
   if (loadError) {

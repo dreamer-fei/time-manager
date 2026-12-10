@@ -14,6 +14,7 @@ import {
 import { TaskForm, type TaskFormData } from "@/components/plan/task-form";
 import { TaskTimeline, type TimelineTask } from "@/components/plan/task-timeline";
 import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type TaskRecord = TaskFormData & { id: string; status: string };
 
@@ -160,7 +161,17 @@ export function TaskSection({ date }: { date: string }) {
   }
 
   if (loading) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>;
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-5 w-16" />
+          <Skeleton className="h-8 w-24" />
+        </div>
+        <Skeleton className="h-2 w-full rounded-full" />
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-16 w-full rounded-lg" />
+      </div>
+    );
   }
 
   if (loadError) {

@@ -5,6 +5,7 @@ import { DateSwitcher } from "@/components/shared/date-switcher";
 import { TaskSection } from "@/components/plan/task-section";
 import { todayStr } from "@/lib/date";
 import { useI18n } from "@/lib/i18n";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PlanPage() {
   const { t } = useI18n();
@@ -18,7 +19,8 @@ export default function PlanPage() {
     return (
       <div className="flex flex-col gap-4 pt-4">
         <h1 className="text-xl font-semibold">{t("plan.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
       </div>
     );
   }

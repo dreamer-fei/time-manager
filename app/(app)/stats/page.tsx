@@ -17,6 +17,7 @@ import { useI18n } from "@/lib/i18n";
 import { TimeWastePie } from "@/components/review/time-waste-pie";
 import { WasteTrend } from "@/components/stats/waste-trend";
 import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Period = "week" | "month";
 
@@ -129,7 +130,7 @@ export default function StatsPage() {
     return (
       <div className="flex flex-col gap-4 pt-4">
         <h1 className="text-xl font-semibold">{t("stats.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        <Skeleton className="h-32 w-full" />
       </div>
     );
   }
@@ -160,7 +161,10 @@ export default function StatsPage() {
       </div>
 
       {loading ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>
+        <div className="flex flex-col gap-5">
+          <Skeleton className="h-32 w-full rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-lg" />
+        </div>
       ) : loadError ? (
         <ErrorState onRetry={() => setReloadKey((k) => k + 1)} />
       ) : (

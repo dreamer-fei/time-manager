@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { deleteAccount } from "@/lib/actions";
 import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProfilePage() {
   const { lang, setLang, t } = useI18n();
@@ -98,9 +99,10 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-4 pt-4">
-        <h1 className="text-xl font-semibold">{t("profile.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+      <div className="flex flex-col gap-5 pt-4">
+        <Skeleton className="h-7 w-24" />
+        <Skeleton className="h-32 w-full rounded-lg" />
+        <Skeleton className="h-44 w-full rounded-lg" />
       </div>
     );
   }
