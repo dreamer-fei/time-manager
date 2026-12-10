@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BottomNav } from "@/components/layout/bottom-nav";
 
-// 该布局需要读取登录态（cookies），声明为动态渲染
-export const dynamic = "force-dynamic";
+// 该布局需要读取登录态（cookies），声明为动态路由
+export const instant = false;
 
 export default async function AppLayout({
   children,
