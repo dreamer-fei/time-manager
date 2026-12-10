@@ -26,7 +26,9 @@ export function TaskForm({
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [priority, setPriority] = useState(initial?.priority ?? "medium");
+  const [priority, setPriority] = useState(
+    initial?.priority ?? "important-not-urgent",
+  );
   const [estimatedDuration, setEstimatedDuration] = useState(
     initial?.estimated_duration != null ? String(initial.estimated_duration) : "",
   );
@@ -84,7 +86,7 @@ export function TaskForm({
           >
             {TASK_PRIORITIES.map((p) => (
               <option key={p.value} value={p.value}>
-                {p.label}
+                {p.label}（{p.note}）
               </option>
             ))}
           </select>

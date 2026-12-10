@@ -22,12 +22,18 @@ const STATUS_CYCLE: Record<string, string> = {
   missed: "pending",
 };
 
-const PRIORITY_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
+const PRIORITY_RANK: Record<string, number> = {
+  "important-urgent": 0,
+  "important-not-urgent": 1,
+  "not-important-urgent": 2,
+  "not-important-not-urgent": 3,
+};
 
 const PRIORITY_BADGE: Record<string, string> = {
-  high: "bg-red-50 text-red-600",
-  medium: "bg-amber-50 text-amber-600",
-  low: "bg-slate-100 text-slate-500",
+  "important-urgent": "bg-red-50 text-red-600",
+  "important-not-urgent": "bg-blue-50 text-blue-600",
+  "not-important-urgent": "bg-amber-50 text-amber-600",
+  "not-important-not-urgent": "bg-slate-100 text-slate-500",
 };
 
 function StatusIcon({ status }: { status: string }) {

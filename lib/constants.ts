@@ -14,11 +14,12 @@ export function categoryColor(value: string): string {
   return TIME_WASTE_CATEGORIES.find((c) => c.value === value)?.color ?? "#c2c2c2";
 }
 
-/** 任务优先级 */
+/** 任务优先级（四象限法：重要 / 紧急） */
 export const TASK_PRIORITIES = [
-  { value: "high", label: "高" },
-  { value: "medium", label: "中" },
-  { value: "low", label: "低" },
+  { value: "important-urgent", label: "重要且紧急", note: "立即处理" },
+  { value: "important-not-urgent", label: "重要不紧急", note: "计划执行" },
+  { value: "not-important-urgent", label: "不重要但紧急", note: "尽量简化" },
+  { value: "not-important-not-urgent", label: "不重要不紧急", note: "减少投入" },
 ] as const;
 
 /** 任务状态 */
