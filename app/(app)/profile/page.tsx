@@ -7,9 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { deleteAccount } from "@/lib/actions";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function ProfilePage() {
   const { lang, setLang, t } = useI18n();
@@ -21,6 +28,7 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [nicknameInput, setNicknameInput] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [pwDialogOpen, setPwDialogOpen] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -191,9 +199,33 @@ export default function ProfilePage() {
           <span className="text-xs font-medium text-muted-foreground">{t("profile.createdAt")}</span>
           <span className="text-sm">{createdAtLabel || "—"}</span>
         </div>
+
+        <div className="flex flex-col gap-2">
+          <Label>{t("profile.changePassword")}</Label>
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-muted-foreground">••••••••</span>
+            <Button size="sm" variant="outline" onClick={() => setPwDialogOpen(true)}>
+              {t("profile.edit")}
+            </Button>
+          </div>
+        </div>
       </div>
 
       <LogoutButton />
+
+      <Dialog open={pwDialogOpen} onOpenChange={setPwDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("profile.changePassword")}</DialogTitle>
+          </DialogHeader>
+          <ChangePasswordForm
+            onSuccess={() => {
+              setPwDialogOpen(false);
+              window.alert(t("auth.passwordChanged"));
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
       <Button
         variant="destructive"
