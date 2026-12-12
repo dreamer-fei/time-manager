@@ -170,14 +170,14 @@ function SortableTaskItem({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span
-            className={`truncate font-medium ${
+            className={`min-w-0 truncate font-medium ${
               completed ? "text-muted-foreground line-through" : ""
             }`}
           >
             {task.title}
           </span>
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${
               PRIORITY_BADGE[task.priority] ?? "bg-muted text-muted-foreground"
             }`}
           >
