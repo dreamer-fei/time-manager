@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Circle, CheckCircle2, Pencil, Plus, Trash2, XCircle } from "lucide-react";
+import { Circle, CheckCircle2, Import, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TaskForm, type TaskFormData } from "@/components/plan/task-form";
+import { ImportTasksDialog } from "@/components/plan/import-tasks-dialog";
 import { TaskTimeline, type TimelineTask } from "@/components/plan/task-timeline";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,6 +57,7 @@ export function TaskSection({ date }: { date: string }) {
   const [loadError, setLoadError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TaskRecord | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -107,6 +109,10 @@ export function TaskSection({ date }: { date: string }) {
   function openAdd() {
     setEditing(null);
     setDialogOpen(true);
+  }
+
+  function openImport() {
+    setImportOpen(true);
   }
 
   function openEdit(task: TaskRecord) {
@@ -182,10 +188,16 @@ export function TaskSection({ date }: { date: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">{t("plan.task")}</h2>
-        <Button variant="outline" size="sm" onClick={openAdd}>
-          <Plus className="h-4 w-4" />
-          {t("plan.addTask")}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={openImport}>
+            <Import className="h-4 w-4" />
+            {t("plan.import")}
+          </Button>
+          <Button variant="outline" size="sm" onClick={openAdd}>
+            <Plus className="h-4 w-4" />
+            {t("plan.addTask")}
+          </Button>
+        </div>
       </div>
 
       {tasks.length > 0 && (
@@ -300,6 +312,13 @@ export function TaskSection({ date }: { date: string }) {
           />
         </DialogContent>
       </Dialog>
+
+      <ImportTasksDialog
+        open={importOpen}
+        date={date}
+        onClose={() => setImportOpen(false)}
+        onImported={load}
+      />
     </div>
   );
 }
