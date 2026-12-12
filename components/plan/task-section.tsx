@@ -2,24 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Circle, CheckCircle2, Pencil, Plus, Trash2, XCircle } from "lucide-react";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -34,11 +16,7 @@ import { TaskTimeline, type TimelineTask } from "@/components/plan/task-timeline
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type TaskRecord = TaskFormData & {
-  id: string;
-  status: string;
-  sort_order?: number | null;
-};
+type TaskRecord = TaskFormData & { id: string; status: string };
 
 // 三种状态循环：待完成 → 已完成 → 未完成 → 待完成
 const STATUS_CYCLE: Record<string, string> = {
@@ -71,104 +49,6 @@ function StatusIcon({ status }: { status: string }) {
   return <Circle className="h-5 w-5 text-muted-foreground" />;
 }
 
-// 单条任务卡片：整张卡片可作为拖拽区域（视觉上与原来完全一致，不新增任何元素）
-function SortableTaskItem({
-  task,
-  onToggleStatus,
-  onEdit,
-  onDelete,
-}: {
-  task: TaskRecord;
-  onToggleStatus: (task: TaskRecord) => void;
-  onEdit: (task: TaskRecord) => void;
-  onDelete: (id: string) => void;
-}) {
-  const { t } = useI18n();
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-    id: task.id,
-  });
-
-  // 未拖动时不加任何内联样式，避免影响布局
-  const style = transform
-    ? { transform: CSS.Transform.toString(transform), transition }
-    : undefined;
-
-  const completed = task.status === "completed";
-
-  return (
-    <li
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      className="flex items-start gap-3 rounded-lg border p-3"
-    >
-      <button
-        type="button"
-        onClick={() => onToggleStatus(task)}
-        className="mt-0.5 shrink-0"
-        aria-label={t("plan.toggleStatus")}
-      >
-        <StatusIcon status={task.status} />
-      </button>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span
-            className={`truncate font-medium ${
-              completed ? "text-muted-foreground line-through" : ""
-            }`}
-          >
-            {task.title}
-          </span>
-          <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-              PRIORITY_BADGE[task.priority] ?? "bg-muted text-muted-foreground"
-            }`}
-          >
-            {t(`prio.${task.priority}`)}
-          </span>
-        </div>
-        {task.description && (
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {task.description}
-          </p>
-        )}
-        {task.start_time && (
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {task.start_time.slice(0, 5)}
-            {task.end_time ? ` - ${task.end_time.slice(0, 5)}` : ""}
-          </p>
-        )}
-        {task.estimated_duration != null && (
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t("plan.estimated", { minutes: task.estimated_duration })}
-          </p>
-        )}
-      </div>
-
-      <div className="flex shrink-0 gap-1">
-        <button
-          type="button"
-          onClick={() => onEdit(task)}
-          className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label={t("common.edit")}
-        >
-          <Pencil className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(task.id)}
-          className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
-          aria-label={t("common.delete")}
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-      </div>
-    </li>
-  );
-}
-
 export function TaskSection({ date }: { date: string }) {
   const { t } = useI18n();
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
@@ -176,12 +56,6 @@ export function TaskSection({ date }: { date: string }) {
   const [loadError, setLoadError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TaskRecord | null>(null);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -205,15 +79,8 @@ export function TaskSection({ date }: { date: string }) {
     load();
   }, [load]);
 
-  // 排序：用户手动拖过（有 sort_order）→ 按自定义顺序；否则按原逻辑（已完成沉底 + 优先级）
+  // 已完成排到最后，其余按优先级（高→低）排序
   const sortedTasks = [...tasks].sort((a, b) => {
-    const aOrder = a.sort_order ?? null;
-    const bOrder = b.sort_order ?? null;
-    if (aOrder != null || bOrder != null) {
-      if (aOrder != null && bOrder != null) return aOrder - bOrder;
-      if (aOrder != null) return -1;
-      return 1;
-    }
     const aDone = a.status === "completed" ? 1 : 0;
     const bDone = b.status === "completed" ? 1 : 0;
     if (aDone !== bDone) return aDone - bDone;
@@ -293,39 +160,6 @@ export function TaskSection({ date }: { date: string }) {
     load();
   }
 
-  // 把新顺序写回数据库：按数组下标 0..n-1 写入 sort_order
-  async function persistOrder(ordered: TaskRecord[]) {
-    const supabase = createClient();
-    const results = await Promise.all(
-      ordered.map((task, i) =>
-        supabase.from("tasks").update({ sort_order: i }).eq("id", task.id),
-      ),
-    );
-    if (results.some((r) => r.error)) {
-      window.alert(t("common.saveFailed"));
-      load();
-    }
-  }
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = sortedTasks.findIndex((t) => t.id === active.id);
-    const newIndex = sortedTasks.findIndex((t) => t.id === over.id);
-    if (oldIndex < 0 || newIndex < 0) return;
-
-    const reordered = arrayMove(sortedTasks, oldIndex, newIndex).map((task, i) => ({
-      ...task,
-      sort_order: i,
-    }));
-
-    setTasks((prev) =>
-      prev.map((t) => reordered.find((r) => r.id === t.id) ?? t),
-    );
-    persistOrder(reordered);
-  }
-
   if (loading) {
     return (
       <div className="flex flex-col gap-3">
@@ -373,33 +207,80 @@ export function TaskSection({ date }: { date: string }) {
           {t("plan.empty")}
         </p>
       ) : (
-        <>
-          {tasks.length > 1 && (
-            <p className="text-xs text-muted-foreground">{t("plan.dragHint")}</p>
-          )}
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={sortedTasks.map((t) => t.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <ul className="flex flex-col gap-2">
-                {sortedTasks.map((task) => (
-                  <SortableTaskItem
-                    key={task.id}
-                    task={task}
-                    onToggleStatus={cycleStatus}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                  />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
-        </>
+        <ul className="flex flex-col gap-2">
+          {sortedTasks.map((task) => {
+            const completed = task.status === "completed";
+            return (
+              <li
+                key={task.id}
+                className="flex items-start gap-3 rounded-lg border p-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => cycleStatus(task)}
+                  className="mt-0.5 shrink-0"
+                  aria-label={t("plan.toggleStatus")}
+                >
+                  <StatusIcon status={task.status} />
+                </button>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`truncate font-medium ${
+                        completed ? "text-muted-foreground line-through" : ""
+                      }`}
+                    >
+                      {task.title}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                        PRIORITY_BADGE[task.priority] ?? "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {t(`prio.${task.priority}`)}
+                    </span>
+                  </div>
+                  {task.description && (
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {task.description}
+                    </p>
+                  )}
+                  {task.start_time && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {task.start_time.slice(0, 5)}
+                      {task.end_time ? ` - ${task.end_time.slice(0, 5)}` : ""}
+                    </p>
+                  )}
+                  {task.estimated_duration != null && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {t("plan.estimated", { minutes: task.estimated_duration })}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(task)}
+                    className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label={t("common.edit")}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(task.id)}
+                    className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                    aria-label={t("common.delete")}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <TaskTimeline tasks={timelineTasks} />
