@@ -131,6 +131,7 @@ export const messages: Record<Language, Dict> = {
     "plan.errTaskName": "请填写任务名称",
     "plan.errDuration": "预计耗时需大于 0",
     "plan.errTime": "结束时间需晚于开始时间",
+    "plan.dragHint": "长按任务卡片并拖动，可调整顺序",
     // 优先级
     "prio.important-urgent": "重要且紧急",
     "prio.important-not-urgent": "重要不紧急",
@@ -303,6 +304,7 @@ export const messages: Record<Language, Dict> = {
     "plan.errTaskName": "Please enter the task name",
     "plan.errDuration": "Estimated time must be greater than 0",
     "plan.errTime": "End time must be after start time",
+    "plan.dragHint": "Long-press and drag a task to reorder",
     "prio.important-urgent": "Important & Urgent",
     "prio.important-not-urgent": "Important, Not Urgent",
     "prio.not-important-urgent": "Urgent, Not Important",
